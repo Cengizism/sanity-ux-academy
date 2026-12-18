@@ -4,25 +4,24 @@
 // It's part of the Studio's “Structure Builder API” and is documented here:
 // https://www.sanity.io/docs/structure-builder-reference
 
-import { DRAFT_MODE_ROUTE, previewSecretId } from '../../lib/sanity.api'
-import { DefaultDocumentNodeResolver } from 'sanity/desk'
-import {
-  defineUrlResolver,
-  Iframe,
-  type IframeOptions,
-} from 'sanity-plugin-iframe-pane'
+import { DRAFT_MODE_ROUTE } from '../../lib/sanity.api'
+import { DefaultDocumentNodeResolver } from 'sanity/structure'
+import { Iframe, type IframeOptions } from 'sanity-plugin-iframe-pane'
 import sourceType from '../../schemas/source'
 import cardType from '../../schemas/card'
 
 import AuthorAvatarPreviewPane from './SourceAvatarPreviewPane'
 
-const urlResolver = defineUrlResolver({
-  base: DRAFT_MODE_ROUTE,
-  requiresSlug: [cardType.name],
-})
 const iframeOptions = {
-  url: urlResolver,
-  urlSecretId: previewSecretId,
+  url: {
+    origin: 'same-origin',
+    draftMode: DRAFT_MODE_ROUTE,
+    preview: (document) => {
+      const slug = document?.slug as { current?: string } | undefined
+      if (!slug?.current) return new Error('Missing slug')
+      return `/cards/${slug.current}`
+    },
+  },
   reload: { button: true },
 } satisfies IframeOptions
 

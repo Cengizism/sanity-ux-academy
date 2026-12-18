@@ -1,18 +1,11 @@
 // import {defineConfig} from 'sanity'
 import { visionTool } from '@sanity/vision'
-import {
-  apiVersion,
-  dataset,
-  DRAFT_MODE_ROUTE,
-  previewSecretId,
-  projectId,
-} from './lib/sanity.api'
+import { apiVersion, dataset, projectId } from './lib/sanity.api'
 import { previewDocumentNode } from './plugins/previewPane'
 import { settingsPlugin, settingsStructure } from './plugins/settings'
 import { defineConfig } from 'sanity'
-import { deskTool } from 'sanity/desk'
+import { structureTool } from 'sanity/structure'
 import { unsplashImageAsset } from 'sanity-plugin-asset-source-unsplash'
-import { previewUrl } from 'sanity-plugin-iframe-pane/preview-url'
 
 import pathType from './schemas/path'
 import deckType from './schemas/deck'
@@ -41,16 +34,11 @@ export default defineConfig({
     types: schemaTypes,
   },
   plugins: [
-    deskTool({
+    structureTool({
       structure: settingsStructure(settingsType),
       defaultDocumentNode: previewDocumentNode(),
     }),
     settingsPlugin({ type: settingsType.name }),
-    previewUrl({
-      base: DRAFT_MODE_ROUTE,
-      urlSecretId: previewSecretId,
-      matchTypes: [cardType.name, settingsType.name],
-    }),
     unsplashImageAsset(),
     visionTool({ defaultApiVersion: apiVersion }),
   ],
